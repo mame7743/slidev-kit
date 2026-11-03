@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const slidev = join(root, 'node_modules/@slidev/cli/bin/slidev.mjs')
-const decks = ['quickstart', 'core-layouts', 'editorial-variant', 'all-layouts']
+const decks = ['quickstart', 'core-layouts', 'theme-comparison', 'all-layouts']
 
 for (const name of decks) {
   const deck = `examples/${name}/slides.md`

@@ -1,0 +1,6 @@
+.kit-slide[data-design='minimal'] { border-top: 0; }
+.kit-slide[data-design='minimal'] .kit-footer { border-top-color: transparent; }
+.kit-slide[data-design='minimal'] .kit-panel { border-color: transparent; }
+.kit-slide[data-design='minimal'] h1 { letter-spacing: -.025em; }
+.kit-slide[data-design='minimal'] header { padding-bottom: 10px; color: var(--kit-muted); }
+.kit-slide[data-design='minimal'] footer { border-top-color: transparent; color: var(--kit-muted); }

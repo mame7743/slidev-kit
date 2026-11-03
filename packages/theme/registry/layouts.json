@@ -121,7 +121,7 @@
     ],
     "content_guide": "順序付き3〜6項目、各補足1行まで",
     "notes": [
-      "Corporate / Editorial専用のKit契約。H1はちょうど1つ、named slotより前に置く。",
+      "4テーマ共通のKit契約。H1はちょうど1つ、named slotより前に置く。",
       "情報量目安を超えた場合は警告を確認し、内容を削除・省略・自動縮小しない。"
     ],
     "template": "catalog/templates/agenda.md",
@@ -158,7 +158,7 @@
     ],
     "content_guide": "冒頭結論1〜2文、各slot2〜3項目",
     "notes": [
-      "Corporate / Editorial専用のKit契約。H1はちょうど1つ、named slotより前に置く。",
+      "4テーマ共通のKit契約。H1はちょうど1つ、named slotより前に置く。",
       "情報量目安を超えた場合は警告を確認し、内容を削除・省略・自動縮小しない。"
     ],
     "template": "catalog/templates/summary.md",
@@ -184,7 +184,7 @@
     ],
     "content_guide": "H1、締め1行、連絡先1〜2行",
     "notes": [
-      "Corporate / Editorial専用のKit契約。H1はちょうど1つ、named slotより前に置く。",
+      "4テーマ共通のKit契約。H1はちょうど1つ、named slotより前に置く。",
       "情報量目安を超えた場合は警告を確認し、内容を削除・省略・自動縮小しない。"
     ],
     "template": "catalog/templates/end.md",
@@ -221,7 +221,7 @@
     ],
     "content_guide": "引用2〜4行、著者・資料名1〜2行",
     "notes": [
-      "Corporate / Editorial専用のKit契約。H1はちょうど1つ、named slotより前に置く。",
+      "4テーマ共通のKit契約。H1はちょうど1つ、named slotより前に置く。",
       "情報量目安を超えた場合は警告を確認し、内容を削除・省略・自動縮小しない。"
     ],
     "template": "catalog/templates/quote.md",
@@ -263,7 +263,7 @@
     ],
     "content_guide": "3指標固定、H2に値・単位、本文に名称・比較時点",
     "notes": [
-      "Corporate / Editorial専用のKit契約。H1はちょうど1つ、named slotより前に置く。",
+      "4テーマ共通のKit契約。H1はちょうど1つ、named slotより前に置く。",
       "情報量目安を超えた場合は警告を確認し、内容を削除・省略・自動縮小しない。"
     ],
     "template": "catalog/templates/metrics.md",
@@ -305,7 +305,7 @@
     ],
     "content_guide": "3工程固定、各見出し1行、説明2行まで",
     "notes": [
-      "Corporate / Editorial専用のKit契約。H1はちょうど1つ、named slotより前に置く。",
+      "4テーマ共通のKit契約。H1はちょうど1つ、named slotより前に置く。",
       "情報量目安を超えた場合は警告を確認し、内容を削除・省略・自動縮小しない。"
     ],
     "template": "catalog/templates/process.md",
@@ -342,7 +342,7 @@
     ],
     "content_guide": "コード8〜14行、解説3項目まで",
     "notes": [
-      "Corporate / Editorial専用のKit契約。H1はちょうど1つ、named slotより前に置く。",
+      "4テーマ共通のKit契約。H1はちょうど1つ、named slotより前に置く。",
       "情報量目安を超えた場合は警告を確認し、内容を削除・省略・自動縮小しない。"
     ],
     "template": "catalog/templates/code.md",

@@ -1,3 +1,4 @@
+/* Density-specific dimensions only; color and font tokens live in interface/tokens.ts and designs/<name>/tokens.ts. */
 .kit-slide {
   --kit-title: 38px;
   --kit-heading: 27px;

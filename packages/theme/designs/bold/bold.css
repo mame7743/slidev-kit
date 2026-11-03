@@ -1,0 +1,7 @@
+.kit-slide[data-design='bold'] { border-top-width: var(--kit-top-width); }
+.kit-slide[data-design='bold'] h1 { font-weight: 850; }
+.kit-slide[data-design='bold'] .kit-panel { border-width: 0; border-left: 5px solid var(--kit-accent); }
+.kit-slide[data-design='bold'] .kit-footer { border-top-width: 2px; color: var(--kit-primary); font-weight: 700; }
+.kit-slide[data-design='bold'] header { align-self: flex-start; max-width: 70%; padding: 8px 16px; background: var(--kit-primary); color: #fff; font-weight: 700; }
+.kit-slide[data-design='bold'] footer { border-top: 3px solid var(--kit-primary); color: var(--kit-primary); font-weight: 700; }
+.kit-slide[data-design='bold'] footer span:last-child { font-size: 24px; }

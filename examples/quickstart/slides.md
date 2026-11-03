@@ -1,7 +1,7 @@
 ---
 theme: ../../packages/theme
 themeConfig:
-  variant: corporate
+  variant: classic
   organization: 事業企画チーム
 aspectRatio: 16/9
 canvasWidth: 1280

@@ -42,7 +42,7 @@
       "canvasWidth": 1280,
       "colorSchema": "light",
       "themeConfig": {
-        "variant": "default",
+        "variant": "classic",
         "organization": "",
         "department": "",
         "classification": ""

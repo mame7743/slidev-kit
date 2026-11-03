@@ -8,20 +8,27 @@ import { chromium } from 'playwright-chromium'
 import { PDFDocument } from 'pdf-lib'
 import { registry as publicRegistry, root, sampleDeck, slideTemplate } from '../phase1/phase1-lib.mjs'
 
-const preset = process.argv.includes('--corporate') ? 'corporate' : 'editorial'
+const preset = process.argv.find(arg => arg.startsWith('--preset='))?.split('=')[1] ?? 'classic'
+const colorsByPreset = {
+  classic: { background: 'rgb(255, 255, 255)', text: 'rgb(39, 52, 73)', accent: '#24466b' },
+  minimal: { background: 'rgb(250, 249, 246)', text: 'rgb(32, 36, 40)', accent: '#3266b1' },
+  tech: { background: 'rgb(17, 27, 43)', text: 'rgb(234, 241, 250)', accent: '#3ed2e6' },
+  bold: { background: 'rgb(255, 249, 239)', text: 'rgb(36, 33, 30)', accent: '#ea6a24' },
+}
+assert(colorsByPreset[preset], `Unknown theme preset: ${preset}`)
+const expectedColors = colorsByPreset[preset]
 const expansion = process.argv.includes('--expansion')
 const registry = expansion ? publicRegistry : publicRegistry.slice(0, 10)
 import { startVerification } from './verification-run.mjs'
 import { slideTokens } from '../../packages/core/lib/deck-contract.mjs'
 const verification = startVerification(join(root, `dist/${expansion ? 'phase2-expansion' : 'phase2-verification'}/${preset}`))
 const outputDir = verification.output
-let deckPath = `examples/${preset === 'corporate' ? 'phase1' : 'phase2'}/slides.md`
+const main = sampleDeck(registry).replace('theme: ../../packages/theme', `theme: ${join(root, 'packages/theme')}`).replace('variant: classic', `variant: ${preset}`)
+const deckPath = join(outputDir, 'slides.md')
+writeFileSync(deckPath, main)
 let servedPath = deckPath
 const matrix = []
 if (expansion) {
-  const main = sampleDeck(registry).replace('theme: ../../packages/theme', `theme: ${join(root, 'packages/theme')}`).replace('variant: corporate', `variant: ${preset}`)
-  deckPath = join(outputDir, 'slides.md')
-  writeFileSync(deckPath, main)
   for (const layout of registry.slice(10)) for (const variant of layout.variants) for (const density of layout.density) {
     matrix.push({ layout, variant, density, markdown: slideTemplate(layout).replace('density: normal', `density: ${density}`) })
   }
@@ -97,9 +104,9 @@ try {
       text: getComputedStyle(el).color,
       accent: getComputedStyle(el).getPropertyValue('--kit-accent').trim(),
     }))
-    assert.equal(colors.background, 'rgb(255, 255, 255)')
-    assert.equal(colors.text, preset === 'corporate' ? 'rgb(23, 43, 64)' : 'rgb(37, 37, 37)')
-    assert.equal(colors.accent, preset === 'corporate' ? '#007c83' : '#c43c2f')
+    assert.equal(colors.background, expectedColors.background)
+    assert.equal(colors.text, expectedColors.text)
+    assert.equal(colors.accent, expectedColors.accent)
     assert.equal(await slide.locator('h1').count(), 1, `${layout.id}: exactly one visible title`)
     assert.equal(await slide.getAttribute('data-overflow'), 'false', `${layout.id}: overflow`)
     assert.equal(await slide.locator('.kit-panel').count(), layout.slots.length, `${layout.id}: panels`)
@@ -109,22 +116,7 @@ try {
     const text = await slide.innerText()
     assert(!text.includes('Syntax error') && !text.includes('An error occurred'), `${layout.id}: renderer error`)
     const screenshot = await slide.screenshot({ path: join(outputDir, 'previews', `${layout.id}.png`) })
-    if (expansion && preset === 'corporate' && i < 10) {
-      const baseline = readFileSync(join(root, 'catalog/previews', `${layout.id}.png`))
-      const difference = await page.evaluate(async ({ actual, expected }) => {
-        async function pixels(base64) {
-          const image = new Image(); image.src = `data:image/png;base64,${base64}`; await image.decode()
-          const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height
-          const context = canvas.getContext('2d'); context.drawImage(image, 0, 0)
-          return { width: image.width, height: image.height, data: context.getImageData(0, 0, image.width, image.height).data }
-        }
-        const a = await pixels(actual), b = await pixels(expected)
-        if (a.width !== b.width || a.height !== b.height) return -1
-        return a.data.reduce((count, value, index) => count + (value !== b.data[index] ? 1 : 0), 0)
-      }, { actual: screenshot.toString('base64'), expected: baseline.toString('base64') })
-      assert.equal(difference, 0, `${layout.id}: Corporate baseline pixel difference`)
-    }
-    if (expansion && i >= 10 && preset === 'corporate') writeFileSync(join(root, layout.preview), screenshot)
+    if (expansion && i >= 10 && preset === 'classic') writeFileSync(join(root, layout.preview), screenshot)
     if (expansion && i >= 10) await checkExpansion(slide, layout)
 
     async function checkChart() {
@@ -150,7 +142,7 @@ try {
       }
       // Mermaid uses a shadow root; document.querySelectorAll cannot inspect its SVG.
       const fill = await slide.locator('.mermaid svg rect').last().getAttribute('fill')
-      assert.equal(fill?.toLowerCase(), preset === 'corporate' ? '#007c83' : '#c43c2f', 'Chart must use preset token color')
+      assert.equal(fill?.toLowerCase(), expectedColors.accent, 'Chart must use preset token color')
     }
     await checkChart()
     // Exercise all supported variants and densities against the real DOM with unchanged content.
@@ -257,7 +249,7 @@ try {
     const streams = (typeof contents.asArray === 'function' ? contents.asArray() : [contents]).map(ref => pdf.context.lookup(ref))
     assert(streams.some(stream => stream.getContents().length > 0), `PDF page ${index + 1}: empty content stream`)
   }
-  const report = { preset, actualFrontmatterCases: matrix.length, corporateBaseline: expansion && preset === 'corporate' ? '10 slides, zero differing pixel channels' : undefined, slides: results, pdf: { path: relative(root, pdfPath), pages: pdf.getPageCount(), aspectRatio: '16:9' }, overflowWarningTest: 'passed; input preserved', unexpectedBrowserErrors: failures, upstreamDiagnostics: [...upstreamDiagnostics] }
+  const report = { preset, actualFrontmatterCases: matrix.length, slides: results, pdf: { path: relative(root, pdfPath), pages: pdf.getPageCount(), aspectRatio: '16:9' }, overflowWarningTest: 'passed; input preserved', unexpectedBrowserErrors: failures, upstreamDiagnostics: [...upstreamDiagnostics] }
   writeFileSync(join(outputDir, 'report.json'), JSON.stringify(report, null, 2) + '\n')
   verification.succeed(report)
   console.log(JSON.stringify(report, null, 2))

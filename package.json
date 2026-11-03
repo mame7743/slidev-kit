@@ -45,6 +45,7 @@
     "test": "vitest run",
     "typecheck": "vue-tsc --noEmit",
     "verify": "npm test && npm run typecheck",
+    "tokens:check": "node scripts/theme/check-tokens.mjs",
     "e2e": "node scripts/e2e.mjs",
     "dev": "slidev examples/quickstart/slides.md",
     "build": "npm run phase1:check -- examples/quickstart/slides.md && slidev build examples/quickstart/slides.md",
@@ -57,8 +58,8 @@
     "phase1:check": "node scripts/phase1/check-phase1.mjs",
     "phase1:browser": "node scripts/phase1/verify-phase1-browser.mjs",
     "phase2:expansion:check": "node scripts/phase2/check-expansion.mjs",
-    "phase2:expansion:browser": "node scripts/phase2/verify-phase2-browser.mjs --expansion --corporate && node scripts/phase2/verify-phase2-browser.mjs --expansion",
+    "phase2:expansion:browser": "for preset in classic minimal tech bold; do node scripts/phase2/verify-phase2-browser.mjs --expansion --preset=$preset || exit; done",
     "phase2:check": "node scripts/phase2/check-phase2.mjs",
-    "phase2:browser": "node scripts/phase2/verify-phase2-browser.mjs --corporate && node scripts/phase2/verify-phase2-browser.mjs"
+    "phase2:browser": "for preset in classic minimal tech bold; do node scripts/phase2/verify-phase2-browser.mjs --preset=$preset || exit; done"
   }
 }

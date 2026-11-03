@@ -83,7 +83,7 @@ try {
       assert(svg.y + svg.height <= source.y, 'Chart overlaps source')
       // Mermaid uses a shadow root; document.querySelectorAll cannot inspect its SVG.
       const fill = await slide.locator('.mermaid svg rect').last().getAttribute('fill')
-      assert.equal(fill?.toLowerCase(), '#007c83', 'Chart must use Corporate token color')
+      assert.equal(fill?.toLowerCase(), '#24466b', 'Chart must use Classic token color')
     }
     await checkChart()
     // Exercise all supported variants and densities against the real DOM with unchanged content.

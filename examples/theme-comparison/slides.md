@@ -1,7 +1,7 @@
 ---
 theme: ../../packages/theme
 themeConfig:
-  variant: editorial
+  variant: minimal
   organization: Slidev Kit
 aspectRatio: 16/9
 canvasWidth: 1280

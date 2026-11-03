@@ -12,7 +12,7 @@ const work = mkdtempSync(join(tmpdir(), 'kit-check-'))
 mkdirSync(join(work, 'node_modules'))
 symlinkSync(join(root, 'node_modules/@slidev'), join(work, 'node_modules/@slidev'), 'dir')
 afterAll(() => rmSync(work, { recursive: true, force: true }))
-const deck = (body = '# Actual title', extra = '', preset = 'corporate') => `---\nthemeConfig:\n  variant: ${preset}\nlayout: content\n${extra}---\n${body}\n`
+const deck = (body = '# Actual title', extra = '', preset = 'classic') => `---\nthemeConfig:\n  variant: ${preset}\nlayout: content\n${extra}---\n${body}\n`
 function cli(source, expected = 0, flags = []) {
   writeFileSync(join(work, 'slides.md'), source)
   const result = spawnSync(process.execPath, [join(root, 'packages/cli/bin/cli.mjs'), 'build', 'slides.md', '--check-only', ...flags], { cwd: work, encoding: 'utf8' })
@@ -22,12 +22,12 @@ function cli(source, expected = 0, flags = []) {
 }
 
 describe('real CLI checker contracts', () => {
-  it.each([['phase1', 'core-layouts'], ['phase2', 'editorial-variant']])('accepts %s sample via CLI entry', (phase, example) => {
+  it.each([['phase1', 'core-layouts'], ['phase2', 'theme-comparison']])('accepts %s sample via CLI entry', (phase, example) => {
     cli(readFileSync(join(root, `examples/${example}/slides.md`), 'utf8').replace('theme: ../../packages/theme', `theme: ${join(root, 'packages/theme')}`))
   })
   it('accepts H1, YAML mappings, structural variants, fences, and global density', () => {
     cli(deck('# Actual title\n\n```md\n::unknown::\n---\n```', 'variant: balanced\ndensity: compact\n'))
-    cli('---\nlayout: content\nthemeConfig: { variant: editorial, density: relaxed }\n---\nActual title\n============\n')
+    cli('---\nlayout: content\nthemeConfig: { variant: minimal, density: relaxed }\n---\nActual title\n============\n')
   })
   it('accepts adjacent slot markers and bodies without blank lines', () => {
     cli(deck('# Actual title\n:: left ::\nLeft body\n::right::\nRight body').replace('layout: content', 'layout: split'))
@@ -76,16 +76,16 @@ describe('real CLI checker contracts', () => {
   it('uses theme package defaults < config < direct headmatter, matching Slidev resolveConfig', async () => {
     const theme = join(work, 'theme')
     mkdirSync(theme)
-    writeFileSync(join(theme, 'package.json'), JSON.stringify({ slidev: { defaults: { themeConfig: { variant: 'corporate', density: 'compact' } } } }))
+    writeFileSync(join(theme, 'package.json'), JSON.stringify({ slidev: { defaults: { themeConfig: { variant: 'classic', density: 'compact' } } } }))
     const source = `---\ntheme: ./theme\nlayout: content\n---\n# Actual title\n`
     cli(source)
     const parsed = await parseDeck(source)
-    expect(resolveDeckConfig(parsed, join(work, 'slides.md')).themeConfig).toMatchObject({ variant: 'corporate', density: 'compact' })
-    const configured = source.replace('layout: content', 'config:\n  themeConfig:\n    variant: editorial\n    density: relaxed\nlayout: content')
+    expect(resolveDeckConfig(parsed, join(work, 'slides.md')).themeConfig).toMatchObject({ variant: 'classic', density: 'compact' })
+    const configured = source.replace('layout: content', 'config:\n  themeConfig:\n    variant: minimal\n    density: relaxed\nlayout: content')
     cli(configured)
-    expect(resolveDeckConfig(await parseDeck(configured), join(work, 'slides.md')).themeConfig).toMatchObject({ variant: 'editorial', density: 'relaxed' })
+    expect(resolveDeckConfig(await parseDeck(configured), join(work, 'slides.md')).themeConfig).toMatchObject({ variant: 'minimal', density: 'relaxed' })
     expect(cli(source.replace('layout: content', 'themeConfig: { variant: missing }\nlayout: content\ntitle: Actual title'), 1)).toContain('不明なvariant')
-    cli(source.replace('layout: content', 'config:\n  themeConfig:\n    variant: default\nthemeConfig:\n  variant: editorial\nlayout: content'))
+    cli(source.replace('layout: content', 'config:\n  themeConfig:\n    variant: default\nthemeConfig:\n  variant: minimal\nlayout: content'))
     expect(cli(source.replace('layout: content', 'themeConfig:\n  variant: default\nlayout: content'), 1)).toContain('titleがありません')
     expect(cli(source.replace('layout: content', 'themeConfig:\n  density: tiny\nlayout: content'), 1)).toContain('unsupported density')
   })

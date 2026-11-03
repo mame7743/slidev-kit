@@ -1,19 +1,56 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useKitContext } from '../../composables/useKitContext.mjs'
+import { getKitChrome } from '../../designs/kit-chrome.mjs'
+import { resolveDesign } from '../../interface/registry'
+import { defaultTokens } from '../../interface/tokens'
 import { isKitPreset, normalizeKitPreset } from '../../lib/kit-presets.mjs'
+import { kitVars } from '../../lib/tokens.mjs'
 import '../../designs/shared/tokens.css'
 import '../../designs/shared/structure.css'
-import '../../designs/editorial/tokens.css'
-import '../../designs/editorial/editorial.css'
-import '../../designs/corporate/tokens.css'
-import '../../designs/corporate/corporate.css'
+import '../../designs/classic/classic.css'
+import '../../designs/minimal/minimal.css'
+import '../../designs/tech/tech.css'
+import '../../designs/bold/bold.css'
 
 const props = defineProps<{ kind: string; frontmatter?: Record<string, unknown> }>()
-const { frontmatter, page, themeConfig } = useKitContext()
+const { frontmatter, page, nav, themeConfig } = useKitContext()
 const fm = computed(() => props.frontmatter ?? frontmatter)
 const design = computed(() => normalizeKitPreset(themeConfig.variant))
+const tokenStyle = computed(() => kitVars(resolveDesign(design.value).tokens ?? defaultTokens))
 const density = computed(() => String(fm.value.density ?? themeConfig.density ?? 'normal'))
+const pageConfig = computed(() => (themeConfig.page ?? {}) as {
+  mode?: string
+  header?: Record<string, unknown> & { enabled?: boolean }
+  footer?: Record<string, unknown> & { enabled?: boolean }
+})
+const chromeMode = computed(() => {
+  const mode = String(fm.value.chrome ?? pageConfig.value.mode ?? 'full')
+  return ['full', 'compact', 'none'].includes(mode) ? mode : 'full'
+})
+const chrome = computed(() => getKitChrome(design.value))
+const headerData = computed(() => ({
+  section: fm.value.section,
+  organization: themeConfig.organization,
+  affiliation: themeConfig.affiliation,
+  presenter: themeConfig.presenter,
+  date: themeConfig.date,
+  logo: themeConfig.logo,
+  classification: themeConfig.classification,
+  options: { ...pageConfig.value.header, compact: chromeMode.value === 'compact' },
+}))
+const footerData = computed(() => ({
+  department: themeConfig.department || themeConfig.organization || 'Slidev Kit',
+  documentId: themeConfig.documentId,
+  revision: themeConfig.revision,
+  pageNumber: page.value,
+  totalPages: themeConfig.totalPages ?? nav.value.total.value,
+  logo: themeConfig.logo,
+  options: { ...pageConfig.value.footer, compact: chromeMode.value === 'compact' },
+}))
+const showHeader = computed(() => chromeMode.value !== 'none' && pageConfig.value.header?.enabled !== false && fm.value.showHeader !== false
+  && Object.values(headerData.value).some(value => typeof value === 'string' && value.length > 0))
+const showFooter = computed(() => chromeMode.value !== 'none' && pageConfig.value.footer?.enabled !== false && fm.value.showFooter !== false)
 const variant = computed(() => String(fm.value.variant ?? (props.kind === 'roadmap' ? 'phases' : 'balanced')))
 const root = ref<HTMLElement>()
 let observer: ResizeObserver | undefined
@@ -68,7 +105,8 @@ onBeforeUnmount(() => { observer?.disconnect(); mutations?.disconnect(); clearTi
 </script>
 
 <template>
-  <article ref="root" class="slidev-layout kit-slide" :data-layout="kind" :data-variant="variant" :data-density="density" :data-design="design">
+  <article ref="root" class="slidev-layout kit-slide" :style="tokenStyle" :data-layout="kind" :data-variant="variant" :data-density="density" :data-design="design" :data-chrome="chromeMode">
+    <component :is="chrome.Header" v-if="showHeader" v-bind="headerData" />
     <main class="kit-body">
       <div class="kit-region kit-intro"><slot /></div>
       <div v-if="kind === 'split' || kind === 'comparison'" class="kit-columns">
@@ -93,9 +131,6 @@ onBeforeUnmount(() => { observer?.disconnect(); mutations?.disconnect(); clearTi
         <section class="kit-region kit-panel"><slot name="explanation" /></section>
       </div>
     </main>
-    <footer class="kit-footer">
-      <span>{{ themeConfig.organization || 'Slidev Kit' }}</span>
-      <span>{{ page }}</span>
-    </footer>
+    <component :is="chrome.Footer" v-if="showFooter" v-bind="footerData" />
   </article>
 </template>

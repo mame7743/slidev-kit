@@ -4,13 +4,13 @@
 
 ## 基本設定
 
-デッキの最初のFrontmatterでローカルテーマとCorporateデザインを指定します。リポジトリ内 `examples/<name>/slides.md` なら次の設定です。
+デッキの最初のFrontmatterでローカルテーマとデザインを指定します。既定テーマはClassicです。リポジトリ内 `examples/<name>/slides.md` なら次の設定です。
 
 ```yaml
 ---
 theme: ../../packages/theme
 themeConfig:
-  variant: corporate
+  variant: classic
   organization: 開発チーム
 aspectRatio: 16/9
 canvasWidth: 1280
@@ -41,14 +41,14 @@ layout: cover
 
 - `variant` は配置。対応値は各カタログに記載しています。左右カラムは `balanced` / `left` / `right`。
 - `density` は `relaxed` / `normal` / `compact`。スライドに未指定なら `themeConfig.density`、さらに未指定なら `normal`。
-- デザインを指定する `themeConfig.variant: corporate` とは別の設定です。
+- デザインを指定する `themeConfig.variant: classic | minimal | tech | bold` とは別の設定です。
 - `compact` は内容を削除しません。無理に詰めず、情報量目安を超えたらスライドを分けます。
 
 はみ出し警告はブラウザの開発者コンソールに `[slidev-kit] ... content overflows` と出ます。任意の図の文字重なり・最小フォントまで保証する検査ではないため、最終的にPDFも確認してください。
 
 ## 図表と画像
 
-表・roadmapは通常のMarkdown表です。Phase 1は表を独自構文へ変換しません。chartはSlidev標準Mermaidをそのまま使い、Corporateの `setup/mermaid.ts` が配色と基本寸法を設定します。複雑なグラフが収まることは保証していません。
+表・roadmapは通常のMarkdown表です。Phase 1は表を独自構文へ変換しません。chartはSlidev標準Mermaidをそのまま使い、選択中のテーマに合わせて `setup/mermaid.ts` が配色と基本寸法を設定します。複雑なグラフが収まることは保証していません。
 
 画像はデッキ直下の `public/images/` に配置し、`![図の説明](/images/figure.png)` と書きます。サンプルの `/slidev-kit/pipeline.svg` はテーマ同梱の画像です。`/slidev-kit/` はテーマ画像用の予約パスです。SVG data URLはMarkdown側の安全なURL処理に拒否されるため使用しません。
 

@@ -51,7 +51,7 @@ console.log(options.format)
 
 ## 注意点
 
-- Corporate / Editorial専用のKit契約。H1はちょうど1つ、named slotより前に置く。
+- 4テーマ共通のKit契約。H1はちょうど1つ、named slotより前に置く。
 - 情報量目安を超えた場合は警告を確認し、内容を削除・省略・自動縮小しない。
 
 ## AI向けメタデータ
@@ -89,7 +89,7 @@ console.log(options.format)
   ],
   "content_guide": "コード8〜14行、解説3項目まで",
   "notes": [
-    "Corporate / Editorial専用のKit契約。H1はちょうど1つ、named slotより前に置く。",
+    "4テーマ共通のKit契約。H1はちょうど1つ、named slotより前に置く。",
     "情報量目安を超えた場合は警告を確認し、内容を削除・省略・自動縮小しない。"
   ],
   "template": "catalog/templates/code.md",

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve, join } from 'node:path'
 import { createRequire } from 'node:module'
 import { parse, compileScript } from '@vue/compiler-sfc'
@@ -7,11 +7,18 @@ import ts from 'typescript'
 import { createSSRApp, h, ref, reactive, nextTick } from 'vue'
 import { renderToString } from '@vue/server-renderer'
 import { kitPresets, isKitPreset, normalizeKitPreset } from '../../theme/lib/kit-presets.mjs'
+import { defaultTokens } from '../../theme/interface/tokens.ts'
+import classicTokens from '../../theme/designs/classic/tokens.ts'
+import minimalTokens from '../../theme/designs/minimal/tokens.ts'
+import techTokens from '../../theme/designs/tech/tokens.ts'
+import boldTokens from '../../theme/designs/bold/tokens.ts'
+import { kitVars } from '../../theme/lib/tokens.mjs'
 import { registry, root, sampleDeck, checkDeck } from '../../../scripts/phase1/phase1-lib.mjs'
 
 const require = createRequire(import.meta.url)
-const themeConfig = reactive({ variant: 'corporate' })
-const context = { useKitContext: () => ({ frontmatter: {}, page: ref(1), themeConfig }) }
+const themeConfig = reactive({ variant: 'classic' })
+const context = { useKitContext: () => ({ frontmatter: {}, page: ref(1), nav: ref({ total: ref(17) }), themeConfig }) }
+const designTokens = { classic: classicTokens, minimal: minimalTokens, tech: techTokens, bold: boldTokens }
 // Compile and execute the actual SFC render functions, not a duplicated template.
 function loadComponent(file) {
   const source = readFileSync(file, 'utf8')
@@ -23,6 +30,10 @@ function loadComponent(file) {
     if (id.endsWith('.css')) return {}
     if (id.endsWith('useKitContext.mjs')) return context
     if (id.endsWith('kit-presets.mjs')) return { isKitPreset, normalizeKitPreset }
+    if (id.endsWith('kit-chrome.mjs')) return { getKitChrome: () => ({ Header: { render: () => h('header') }, Footer: { render: () => h('footer') } }) }
+    if (id.endsWith('interface/registry')) return { resolveDesign: variant => ({ tokens: designTokens[variant] }) }
+    if (id.endsWith('interface/tokens')) return { defaultTokens }
+    if (id.endsWith('lib/tokens.mjs')) return { kitVars }
     if (id.endsWith('KitSlide.vue')) return loadComponent(resolve(dirname(file), id))
     if (id.endsWith('.vue')) return { setup: (_props, { attrs, slots }) => () => h('div', { ...attrs, 'data-legacy': id }, Object.values(slots).flatMap(slot => slot())) }
     return require(id)
@@ -34,11 +45,11 @@ const KitSlide = loadComponent(join(root, 'packages/theme/components/kit/KitSlid
 const render = (component, props, slots) => renderToString(createSSRApp({ render: () => h(component, props, slots) }))
 
 describe('Phase2 preset contract', () => {
-  it('recognizes only explicit presets and preserves Corporate fallback', () => {
-    expect(kitPresets).toEqual(['corporate', 'editorial'])
+  it('recognizes only explicit presets and normalizes unknown values to Classic', () => {
+    expect(kitPresets).toEqual(['classic', 'minimal', 'tech', 'bold'])
     for (const value of [undefined, null, '', 'default', 'mono', 'dark', 'custom', 'Editorial', {}]) {
       expect(isKitPreset(value)).toBe(false)
-      expect(normalizeKitPreset(value)).toBe('corporate')
+      expect(normalizeKitPreset(value)).toBe('classic')
     }
     for (const value of kitPresets) expect(normalizeKitPreset(value)).toBe(value)
   })
@@ -58,7 +69,20 @@ describe('Phase2 preset contract', () => {
       }
     }
   })
-  it('keeps legacy branches for the overlapping IDs and Corporate fallback for other IDs', async () => {
+  it('applies full, compact, and none chrome modes per slide', async () => {
+    themeConfig.variant = 'classic'
+    themeConfig.organization = 'Slidev Kit'
+    const compact = await render(KitSlide, { kind: 'content', frontmatter: { chrome: 'compact' } }, { default: () => 'Body' })
+    expect(compact).toContain('data-chrome="compact"')
+    expect(compact).toContain('<header')
+    expect(compact).toContain('<footer')
+    const hidden = await render(KitSlide, { kind: 'content', frontmatter: { chrome: 'none' } }, { default: () => 'Body' })
+    expect(hidden).toContain('data-chrome="none"')
+    expect(hidden).not.toContain('<header')
+    expect(hidden).not.toContain('<footer')
+    delete themeConfig.organization
+  })
+  it('keeps legacy branches for the overlapping IDs and Classic fallback for other IDs', async () => {
     for (const id of ['cover', 'content', 'comparison', 'summary', 'end']) {
       const component = loadComponent(join(root, `packages/theme/layouts/${id}.vue`))
       for (const preset of [...kitPresets, 'default', 'mono', 'dark', 'custom']) {
@@ -71,7 +95,7 @@ describe('Phase2 preset contract', () => {
     themeConfig.variant = 'custom'
     for (const layout of registry.filter(l => !['cover', 'content', 'comparison', 'summary', 'end'].includes(l.id))) {
       const html = await render(loadComponent(join(root, `packages/theme/layouts/${layout.id}.vue`)), { frontmatter: {} })
-      expect(html).toContain('data-design="corporate"')
+      expect(html).toContain('data-design="classic"')
     }
   })
   it('renders actual expansion wrappers with each frontmatter density and each slot once', async () => {
@@ -104,17 +128,17 @@ describe('Phase2 preset contract', () => {
     for (const text of ['Closing', 'Contact', 'Note', 'Body']) expect(end).toContain(text)
   })
   it('defines an identical semantic token contract and shares all geometry', () => {
-    const tokens = preset => readFileSync(join(root, `packages/theme/designs/${preset}/tokens.css`), 'utf8')
-    const names = source => [...source.matchAll(/(--kit-[\w-]+):/g)].map(m => m[1]).sort()
-    expect(names(tokens('editorial'))).toEqual(names(tokens('corporate')))
+    const names = tokens => Object.keys(kitVars(tokens)).sort()
+    expect(names(minimalTokens)).toEqual(names(classicTokens))
     for (const preset of kitPresets) {
-      expect(tokens(preset)).toContain(`[data-design='${preset}']`)
-      expect(tokens(preset)).not.toContain('--kit-padding:')
+      expect(names(designTokens[preset])).toEqual(names(classicTokens))
+      expect(existsSync(join(root, `packages/theme/designs/${preset}/tokens.css`))).toBe(false)
     }
+    expect(readFileSync(join(root, 'packages/theme/designs/shared/tokens.css'), 'utf8')).toContain('--kit-padding:')
   })
   it('generates identical content from the registry without changing Phase1', async () => {
-    const source = readFileSync(join(root, 'examples/editorial-variant/slides.md'), 'utf8')
-    expect(source.replace('variant: editorial', 'variant: corporate')).toBe(sampleDeck())
+    const source = readFileSync(join(root, 'examples/theme-comparison/slides.md'), 'utf8')
+    expect(source.replace('variant: minimal', 'variant: classic')).toBe(sampleDeck())
     expect(await checkDeck(source)).toEqual([])
   })
 })

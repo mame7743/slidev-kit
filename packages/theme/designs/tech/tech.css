@@ -1,0 +1,7 @@
+.kit-slide[data-design='tech'] { border-top-width: var(--kit-top-width); }
+.kit-slide[data-design='tech'] .kit-panel { background: var(--kit-surface); }
+.kit-slide[data-design='tech'] .kit-code pre { color: #eaf1fa; background: #0c1420; padding: 16px; border: 1px solid var(--kit-line); }
+.kit-slide[data-design='tech'] .kit-footer { border-top-color: var(--kit-line); }
+.kit-slide[data-design='tech'] .kit-metrics h2 { color: var(--kit-accent); }
+.kit-slide[data-design='tech'] header { padding: 12px 16px; background: var(--kit-surface); border-left: 4px solid var(--kit-accent); color: var(--kit-text); }
+.kit-slide[data-design='tech'] footer { padding: 12px 16px; border-top: 0; background: var(--kit-surface); color: var(--kit-muted); }

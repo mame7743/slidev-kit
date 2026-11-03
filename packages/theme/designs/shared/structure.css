@@ -4,7 +4,13 @@
   padding: var(--kit-padding); display: flex; flex-direction: column;
   color: var(--kit-text); background: var(--kit-background);
   font-family: var(--kit-font); font-size: var(--kit-body); line-height: var(--kit-leading);
-  border-top: 7px var(--kit-top-style) var(--kit-primary);
+  border-top: var(--kit-top-width, 3px) var(--kit-top-style, solid) var(--kit-primary);
+  --theme-accent: var(--kit-accent);
+  --theme-muted: var(--kit-muted);
+  --theme-line: var(--kit-line);
+  --theme-ink: var(--kit-text);
+  --theme-bg: var(--kit-background);
+  --theme-soft: var(--kit-surface);
 }
 .kit-slide *, .kit-slide *::before, .kit-slide *::after { box-sizing: border-box; }
 .kit-body { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--kit-space); }
@@ -29,6 +35,8 @@
 .kit-slide tbody tr:nth-child(even) { background: var(--kit-surface); }
 .kit-slide img { display: block; max-width: 100%; object-fit: contain; }
 .kit-footer { display: flex; justify-content: space-between; margin-top: 16px; padding-top: 10px; border-top: var(--kit-border); color: var(--kit-muted); font-size: 14px; flex-shrink: 0; }
+.kit-slide[data-chrome='compact'] header { padding-bottom: 8px; font-size: 13px; }
+.kit-slide[data-chrome='compact'] footer { margin-top: 8px; padding-top: 8px; font-size: 13px; }
 .kit-columns, .kit-cards { display: grid; gap: var(--kit-space); flex: 1; min-height: 0; align-content: start; }
 .kit-columns { grid-template-columns: 1fr 1fr; }
 .kit-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -78,5 +86,5 @@
 .kit-process::before { left: calc((100% - (var(--kit-space) + 16px) * 2) / 3 + (var(--kit-space) + 16px) / 2); }
 .kit-process::after { left: calc((100% - (var(--kit-space) + 16px) * 2) / 3 * 2 + (var(--kit-space) + 16px) * 1.5); }
 .kit-code .kit-panel { padding: 16px; }
-.kit-code pre { margin: 0; font-size: 17px; line-height: 1.45; }
+.kit-code pre { margin: 0; font-size: 17px; line-height: 1.45; background: var(--kit-surface); padding: 12px; border-radius: var(--kit-radius); }
 .kit-code pre code { font-size: inherit; }

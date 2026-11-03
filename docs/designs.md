@@ -13,21 +13,61 @@ my-deck/
     EndPage.vue       # 任意の差し替え
 ```
 
-## 公開17IDの組み込みpreset
+## 公開17IDの組み込みテーマ
 
-`themeConfig.variant: corporate | editorial` は、公開17ID共通のKitSlide構造にsemantic tokensと装飾を適用します。Editorialは白地・墨色・朱色、Corporateは従来の見た目を維持します。両方とも既存Designレジストリに登録され、Viteのプロジェクトデザイン検出を変更しません。
+`themeConfig.variant`では`classic`、`minimal`、`tech`、`bold`を選べます。既定は`classic`です。色・文字・装飾はテーマごとに変わりますが、公開17レイアウトの本文構造と共通KitSlideの配置は維持されます。スライド直下の`variant`はレイアウト内の配置指定で、テーマ名とは別です。
 
-スライド直下の `variant` は配置の指定であり、デザイン名ではありません。`cover/content/comparison/summary/end` はdefault/mono/dark/custom指定時に旧interface実装を維持します。その他12IDはKitSlide専用であり、両preset以外ではCorporateへフォールバックします。custom DesignでKitSlide DOM自体を差し替える契約はありません。
+4テーマはすべてDesignレジストリに登録されています。`cover/content/comparison/summary/end`はその他のデザイン（`default`/`mono`/`dark`/custom）では従来のinterface実装を維持します。custom DesignでKitSlide DOM自体を差し替える契約はありません。
+
+`default` / `mono` / `dark` は旧テーマ経路で `--theme-*` と `designs/palettes.json` を使います。これらにも検証用の `tokens.ts` がありますが、KitSlideではvariant名が`classic`に正規化されるため描画には使われません。プロジェクト独自Designの`tokens`がkit経路で有効になるのは、`classic` / `minimal` / `tech` / `bold`の同名Designを上書きした場合だけです。任意のraw variant名からkitへ色を注入する機能は将来課題です。
 
 公開レイアウトのwrapperは `packages/theme/layouts/*.vue`、共通描画は `packages/theme/components/kit/KitSlide.vue` と `ContentLayout.vue` にあります。registry・catalog対象外の旧wrapperは `packages/theme/layouts/extras/` に分離しています。extrasはSlidevのlayouts再帰走査によるbasename登録で手書き利用でき、既存テストでも使用しますが、catalogサンプルとpreviewは生成しません。公開状態と実装種別の判定は [自動生成のレイアウト判定表](layout-inventory.md) を唯一の正とします。
 
 詳細は [Phase2利用ガイド](phase2/README.md) を参照してください。
 
+## DesignTokens（色・書体・装飾）
+
+`Design.tokens` は任意項目ですが、省略時はclassicと同じ `defaultTokens` が使われます。各組み込みDesignの単一ソースは `packages/theme/designs/<name>/tokens.ts` です。KitSlideは次の14個のCSS変数をルート要素へランタイム注入し、CSS生成物は作りません。
+
+| DesignTokensキー | CSS変数 | 用途 |
+| --- | --- | --- |
+| `colors.primary` | `--kit-primary` | 主ブランド色、主要な罫線・見出し |
+| `colors.accent` | `--kit-accent` | 強調色、接続線 |
+| `colors.background` | `--kit-background` | スライド背景 |
+| `colors.surface` | `--kit-surface` | パネル・カード背景 |
+| `colors.text` | `--kit-text` | 本文の主文字色 |
+| `colors.muted` | `--kit-muted` | 補助文字色 |
+| `colors.line` | `--kit-line` | 区切り線・境界線 |
+| `colors.chart[0]` | `--kit-chart-1` | グラフ第1系列 |
+| `colors.chart[1]` | `--kit-chart-2` | グラフ第2系列 |
+| `font` | `--kit-font` | 本文フォントスタック |
+| `radius` | `--kit-radius` | パネル角丸 |
+| `border` | `--kit-border` | パネル境界線（`var(--kit-line)`を利用可能） |
+| `topStyle` | `--kit-top-style` | 上端ルールの線種 |
+| `topWidth` | `--kit-top-width` | 上端ルールの太さ |
+
+`colors.*` は `#rrggbb` 形式です。chartの2色は異なる値にし、text/backgroundは4.5以上、primary/backgroundは3以上のコントラスト比を確保します。`topStyle` は `solid` / `dashed` / `dotted` / `none` です。`shared/tokens.css` に残る文字サイズ・余白はdensity別の寸法契約で、この14変数とは別です。
+
+### Designへtokensを追加する
+
+1. `designs/<name>/tokens.ts` に `DesignTokens` を定義する。
+2. `designs/<name>/index.ts` のDesignオブジェクトへ `tokens` を含める。
+3. `npm run tokens:check` で必須キー、色形式、コントラスト、palette整合を検証する。
+
+```ts
+import type { Design } from 'slidev-kit/interface/design.ts'
+import PageRoot from './PageRoot.vue'
+import tokens from './tokens'
+
+const design: Design = { Root: PageRoot, tokens }
+export default design
+```
+
 ## 共通 interface
 
 kit は `slides.md` の frontmatter・本文から、layout が解釈したデータを interface の型に正規化してテーマへ渡します。契約の型は `slidev-kit/interface/design` から利用できます。
 
-- `GeneralPageData`: `header`・`footer` の情報、`takeaway`、`chrome`（表示可否）
+- `GeneralPageData`: `header`・`footer`の情報、`takeaway`、`chrome`（`full` / `compact` / `none`と表示可否）
 - `CoverPageData`: title / subtitle / author / date / image など
 - `EndPageData`: title / subtitle / note
 - `HeaderData` / `FooterData`: 共通部品に渡す情報と optional な表示設定
@@ -63,7 +103,7 @@ defineProps<{ page: GeneralPageData }>()
 </template>
 ```
 
-Header の契約 props は `title`・`section`・`organization`・`classification`・`options`、Body は `takeaway` と default slot、Footer は `department`・`documentId`・`revision`・`pageNumber`・`options` です。未指定値は省略表示し、`options` の項目が `false` ならその情報を表示しないのが標準の振る舞いです。部品を差し替えない場合は標準部品を使えます。
+Header の契約 props は `title`・`section`・`organization`・`affiliation`・`presenter`・`date`・`logo`・`classification`・`options`、Body は `takeaway` と default slot、Footer は `department`・`documentId`・`revision`・`pageNumber`・`totalPages`・`logo`・`options` です。未指定値は省略表示し、`options` の項目が `false` ならその情報を表示しません。`options.compact` は補助情報を抑えます。
 
 ## optional 設定の置き場所
 
@@ -75,11 +115,17 @@ Header の契約 props は `title`・`section`・`organization`・`classificatio
     "themeConfig": {
       "variant": "acme",
       "organization": "Example Inc.",
+      "affiliation": "企画部",
+      "presenter": "山田太郎",
+      "date": "2026-11-03",
+      "logo": "/logo.svg",
       "department": "企画部",
+      "totalPages": 20,
       "classification": "社外秘",
       "documentId": "PLAN-001",
       "revision": "Rev.2",
       "page": {
+        "mode": "full",
         "header": { "enabled": true, "title": true, "section": true, "organization": true, "classification": true },
         "footer": { "enabled": true, "department": true, "documentId": true, "pageNumber": true }
       }
@@ -88,13 +134,13 @@ Header の契約 props は `title`・`section`・`organization`・`classificatio
 }
 ```
 
-優先順位は **テーマの標準値 → デッキ全体の `themeConfig.page` → スライド個別の指定**です。特定スライドだけヘッダー／フッターを省く場合は frontmatter に `showHeader: false` / `showFooter: false` を指定します。表示を抑制しても interface のデータ契約は変わりません。
+優先順位は **テーマの標準値 → デッキ全体の `themeConfig.page` → スライド個別の指定**です。スライド単位で表示を切り替える場合は frontmatter に `chrome: full` / `chrome: compact` / `chrome: none` を指定します。既存の `showHeader: false` / `showFooter: false` も使えます。表示を抑制しても interface のデータ契約は変わりません。
 
 ## 表紙・エンド・全体スタイル
 
 `CoverPage.vue` と `EndPage.vue` は `page: CoverPageData` / `page: EndPageData` と default slot を受け取り、独立して差し替えられます。一般ページ全体の置き換えも可能ですが、`DefaultPage.vue` は interface のデータ契約を守って構成します。
 
-`PageRoot.vue` はデザイン全体の外枠と CSS 変数（色・フォント・余白など）を定義します。variant は全スライドに適用されます。スライドごとの `variant` frontmatter では切り替わりません。
+`PageRoot.vue` はデザイン全体の外枠を定義します。KitSlideの色・フォント・装飾は `tokens.ts`、density別の寸法は共有CSSで定義します。variant は全スライドに適用され、スライドごとの `variant` frontmatter では切り替わりません。
 
 ## デザインを共有ライブラリとして管理する
 

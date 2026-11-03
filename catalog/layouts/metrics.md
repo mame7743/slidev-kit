@@ -53,7 +53,7 @@ density: normal
 
 ## 注意点
 
-- Corporate / Editorial専用のKit契約。H1はちょうど1つ、named slotより前に置く。
+- 4テーマ共通のKit契約。H1はちょうど1つ、named slotより前に置く。
 - 情報量目安を超えた場合は警告を確認し、内容を削除・省略・自動縮小しない。
 
 ## AI向けメタデータ
@@ -96,7 +96,7 @@ density: normal
   ],
   "content_guide": "3指標固定、H2に値・単位、本文に名称・比較時点",
   "notes": [
-    "Corporate / Editorial専用のKit契約。H1はちょうど1つ、named slotより前に置く。",
+    "4テーマ共通のKit契約。H1はちょうど1つ、named slotより前に置く。",
     "情報量目安を超えた場合は警告を確認し、内容を削除・省略・自動縮小しない。"
   ],
   "template": "catalog/templates/metrics.md",

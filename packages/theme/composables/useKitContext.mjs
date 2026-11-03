@@ -7,6 +7,6 @@ export function getKitThemeConfig() {
 }
 
 export function useKitContext() {
-  const { $frontmatter, $page } = useSlideContext()
-  return { frontmatter: $frontmatter, page: $page, themeConfig: configs.themeConfig }
+  const { $frontmatter, $page, $nav } = useSlideContext()
+  return { frontmatter: $frontmatter, page: $page, nav: $nav, themeConfig: configs.themeConfig }
 }

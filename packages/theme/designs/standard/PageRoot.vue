@@ -5,6 +5,10 @@ import { configs, useSlideContext } from '@slidev/client'
 
 const props = defineProps({ variant: { type: String, default: 'default' } })
 const { $frontmatter } = useSlideContext()
+const chromeMode = computed(() => {
+  const value = $frontmatter.chrome ?? configs.themeConfig.page?.mode ?? 'full'
+  return ['full', 'compact', 'none'].includes(value) ? value : 'full'
+})
 const density = computed(() => {
   const value = $frontmatter.density ?? configs.themeConfig.density ?? 'hybrid'
   return ['presentation', 'hybrid', 'reading'].includes(value) ? value : 'hybrid'
@@ -20,7 +24,7 @@ const paletteStyle = computed(() =>
 </script>
 
 <template>
-  <div class="slide-page" :data-density="density" :data-text-size="textSize" :style="paletteStyle"><slot /></div>
+  <div class="slide-page" :data-design="variant" :data-density="density" :data-text-size="textSize" :data-chrome="chromeMode" :style="paletteStyle"><slot /></div>
 </template>
 
 <style>
@@ -72,6 +76,18 @@ html, body { font-family: var(--theme-font); }
 .slide-page main { min-width: 0; }
 .slide-page h1, .slide-page h2, .slide-page h3 { overflow-wrap: anywhere; }
 .slide-page main img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.slide-page[data-design='tech'] { color-scheme: dark; }
+.slide-page[data-design='tech'] pre { color: #eaf1fa; background: #0c1420; border: 1px solid var(--theme-line); padding: 16px; }
+.slide-page[data-design='tech'] header { padding: 12px 16px; background: #1e3045; border-left: 4px solid var(--theme-accent); }
+.slide-page[data-design='tech'] footer { border-top-color: var(--theme-accent); }
+.slide-page[data-design='minimal'] .page-title-block h1 { border-bottom-width: 1px; }
+.slide-page[data-design='minimal'] footer { border-top-color: transparent; }
+.slide-page[data-design='bold'] .page-title-block h1 { border-bottom-width: 6px; font-weight: 800; }
+.slide-page[data-design='bold'] footer { border-top: 3px solid var(--theme-accent); font-weight: 700; }
+.slide-page[data-chrome='compact'] header { padding-bottom: 8px; font-size: 13px; }
+.slide-page[data-chrome='compact'] .page-title-block { margin-bottom: 14px; }
+.slide-page[data-chrome='compact'] .page-title-block h1 { padding-bottom: 8px; font-size: 32px; }
+.slide-page[data-chrome='compact'] footer { margin-top: 8px; padding-top: 8px; font-size: 13px; }
 .slide-page[data-density='presentation'] { padding: 32px 72px; }
 .slide-page[data-density='presentation'] main p,
 .slide-page[data-density='presentation'] main li { font-size: 32px; line-height: 1.5; }

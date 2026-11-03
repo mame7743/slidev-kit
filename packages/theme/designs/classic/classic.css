@@ -1,0 +1,5 @@
+.kit-slide[data-design='classic'] { border-top-width: var(--kit-top-width); }
+.kit-slide[data-design='classic'] .kit-footer { color: var(--kit-muted); }
+.kit-slide[data-design='classic'] .kit-panel { box-shadow: none; }
+.kit-slide[data-design='classic'] header { border-bottom: 2px solid var(--kit-primary); color: var(--kit-muted); }
+.kit-slide[data-design='classic'] footer { border-top-color: var(--kit-line); color: var(--kit-primary); }

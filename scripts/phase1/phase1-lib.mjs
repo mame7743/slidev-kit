@@ -19,7 +19,7 @@ export function validateRegistry(value) {
 }
 validateRegistry(registry)
 
-export const headmatter = 'theme: ../../packages/theme\nthemeConfig:\n  variant: corporate\n  organization: Slidev Kit\naspectRatio: 16/9\ncanvasWidth: 1280\ncolorSchema: light\nfonts:\n  sans: Arial\n  local: Arial\n';
+export const headmatter = 'theme: ../../packages/theme\nthemeConfig:\n  variant: classic\n  organization: Slidev Kit\naspectRatio: 16/9\ncanvasWidth: 1280\ncolorSchema: light\nfonts:\n  sans: Arial\n  local: Arial\n';
 export function slideTemplate(layout, head = '') {
   return `---\n${head}layout: ${layout.id}\nvariant: ${layout.variants[0]}\ndensity: normal\n---\n\n${layout.markdown}\n`
 }
