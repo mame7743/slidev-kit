@@ -1,11 +1,13 @@
-/* Density-specific dimensions only; color and font tokens live in interface/tokens.ts and designs/<name>/tokens.ts. */
+/* Message hierarchy stays fixed across densities; only support rhythm/type changes.
+   Color and font tokens live in interface/tokens.ts and designs/<name>/tokens.ts. */
 .kit-slide {
   --kit-title: 38px;
-  --kit-heading: 27px;
+  --kit-heading: 24px;
+  --kit-support-indent: 24px;
   --kit-body: 24px;
   --kit-leading: 1.55;
   --kit-space: 24px;
   --kit-padding: 44px;
 }
-.kit-slide[data-density='relaxed'] { --kit-body: 28px; --kit-space: 30px; --kit-padding: 50px; --kit-leading: 1.65; }
-.kit-slide[data-density='compact'] { --kit-body: 20px; --kit-space: 16px; --kit-padding: 32px; --kit-leading: 1.45; }
+.kit-slide[data-density='relaxed'] { --kit-body: 28px; --kit-space: 30px; --kit-leading: 1.65; }
+.kit-slide[data-density='compact'] { --kit-body: 20px; --kit-space: 16px; --kit-leading: 1.45; }

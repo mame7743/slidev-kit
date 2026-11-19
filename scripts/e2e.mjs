@@ -29,6 +29,11 @@ try {
   }))
   const installCli = run('npm', ['install', '--no-audit', '--no-fund'], work)
   if (installCli.status !== 0) throw new Error(`CLI install 失敗:\n${installCli.stderr}`)
+  cpSync(join(root, 'examples/story-mvp/story.md'), join(work, 'story.md'))
+  const storyCheck = run('npx', ['slidev-kit', 'story', 'validate', '--json'], work)
+  if (storyCheck.status !== 0 || !JSON.parse(storyCheck.stdout).valid) throw new Error(`Story validate 失敗:\n${storyCheck.stdout}\n${storyCheck.stderr}`)
+  const pyramid = run('npx', ['slidev-kit', 'story', 'pyramid'], work)
+  if (pyramid.status !== 0 || !pyramid.stdout.startsWith('flowchart TD\n')) throw new Error(`Story pyramid 失敗:\n${pyramid.stdout}\n${pyramid.stderr}`)
   const init = run('npx', ['slidev-kit', 'init', 'demo', '--kit', `file:${tarball}`], work)
   if (init.status !== 0) throw new Error(`init 失敗:\n${init.stderr}`)
   const templatePath = join(root, 'examples', 'template-library', 'templates', 'corporate')
@@ -59,7 +64,7 @@ try {
   ].map(message => JSON.stringify(message)).join('\n') + '\n'
   const mcp = run('npx', ['slidev-kit', 'mcp'], join(work, 'demo'), protocol)
   if (mcp.status !== 0 || !mcp.stdout.includes('"name":"deck_info"')) throw new Error(`MCP 起動失敗:\n${mcp.stdout}\n${mcp.stderr}`)
-  console.log('e2e OK: released CLI tarball → init → custom design build → MCP')
+  console.log('e2e OK: released CLI tarball → Story validate/pyramid → init → custom design build → MCP')
 } finally {
   rmSync(work, { recursive: true, force: true })
 }

@@ -22,6 +22,18 @@ slidev-kit agent chat
 slidev-kit agent tools
 ```
 
+## Story MVP（開発版）
+
+MarkdownのYAML frontmatterに結論・主張・問い・根拠を定義し、構造検証とMermaid出力を行えます。AIは不要です。この機能は現在の開発ツリーに含まれ、上記v0.2.2配布assetにはまだ含まれません。
+
+```sh
+slidev-kit story validate [story.md]
+slidev-kit story validate [story.md] --json
+slidev-kit story pyramid [story.md]  # Mermaidソースを標準出力
+```
+
+ファイルは書き換えません。根拠不足は警告、形式不正や参照切れ・循環はエラーです。意味的な妥当性や数値の真偽は人間・Agentがレビューします。仕様と開発リポジトリでの実行方法は[Storyガイド](../../docs/story.md)を参照してください。
+
 ## slidev-kit init
 
 雛形からデッキを作成します。テンプレートは次の順で解決されます。

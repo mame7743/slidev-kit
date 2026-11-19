@@ -17,8 +17,16 @@
 .kit-body { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--kit-space); }
 .kit-region { min-width: 0; overflow-wrap: anywhere; }
 .kit-slide h1 { margin: 0 0 var(--kit-space); color: var(--kit-primary); font-size: var(--kit-title); line-height: 1.3; font-weight: 750; }
-.kit-slide h2 { margin: 0 0 16px; color: var(--kit-primary); font-size: var(--kit-heading); line-height: 1.4; font-weight: 700; }
-.kit-slide h3 { margin: 0 0 12px; font-size: var(--kit-body); font-weight: 700; }
+.kit-slide h2 { margin: 0 0 16px; color: var(--kit-text); font-size: var(--kit-heading); line-height: 1.4; font-weight: 650; }
+.kit-slide h3 { margin: 0 0 12px; font-size: 22px; font-weight: 650; }
+/* One primary H1 on the message axis; support is visibly subordinate and inset.
+   Do not indent cover/section/end compositions or nested headings a second time. */
+.kit-slide:not(:is([data-layout='cover'], [data-layout='section'], [data-layout='end'])) .kit-intro > :not(h1),
+.kit-slide:not(:is([data-layout='cover'], [data-layout='section'], [data-layout='end'])) .kit-body > :not(.kit-intro) {
+  margin-inline-start: var(--kit-support-indent);
+  max-width: calc(100% - var(--kit-support-indent));
+}
+.kit-slide .kit-intro > blockquote { font-size: 16px; line-height: 1.5; }
 .kit-slide p { margin: 0 0 16px; }
 .kit-slide ul, .kit-slide ol { margin: 0; padding-left: 1.3em; }
 .kit-slide ul { list-style: disc; }
@@ -35,6 +43,8 @@
 .kit-slide th { background: var(--kit-primary); color: var(--kit-background); font-weight: 700; }
 .kit-slide tbody tr:nth-child(even) { background: var(--kit-surface); }
 .kit-slide img { display: block; max-width: 100%; object-fit: contain; }
+/* Chrome must not move the message when support line-height changes. */
+.kit-slide > header, .kit-slide > footer { line-height: 1.55; }
 .kit-footer { display: flex; justify-content: space-between; margin-top: 16px; padding-top: 10px; border-top: var(--kit-border); color: var(--kit-muted); font-size: 14px; flex-shrink: 0; }
 .kit-slide[data-chrome='compact'] header { padding-bottom: 8px; font-size: 13px; }
 .kit-slide[data-chrome='compact'] footer { margin-top: 8px; padding-top: 8px; font-size: 13px; }
@@ -79,7 +89,7 @@
 .kit-quote blockquote { margin: 0; padding: var(--kit-space); color: var(--kit-text); font-size: 1.25em; }
 .kit-quote .kit-panel:last-child { text-align: right; color: var(--kit-muted); }
 .kit-metrics .kit-panel { border: 0; border-top: 4px solid var(--kit-accent); background: transparent; padding-left: 0; padding-right: 0; }
-.kit-metrics h2 { font-size: 42px; line-height: 1.2; }
+.kit-metrics h2 { font-size: 32px; line-height: 1.2; }
 .kit-process { position: relative; counter-reset: kit-step; gap: calc(var(--kit-space) + 16px); }
 .kit-process .kit-panel { position: relative; counter-increment: kit-step; border: 0; border-top: 4px solid var(--kit-accent); }
 .kit-process .kit-panel::before { content: counter(kit-step, decimal-leading-zero); display: block; color: var(--kit-accent); font-weight: 750; margin-bottom: 12px; }

@@ -7,7 +7,11 @@
     "./package.json": "./package.json",
     "./init": "./init.mjs",
     "./check": "./check.mjs",
-    "./deck": "./deck.mjs"
+    "./deck": "./deck.mjs",
+    "./story": "./story.mjs",
+    "./story-edit": "./story-edit.mjs",
+    "./story-cli": "./story-cli.mjs"
   },
-  "files": ["check.mjs", "init.mjs", "deck.mjs", "deck.d.mts", "templates", "lib", "tests", "public", "registry"]
+  "dependencies": { "yaml": "^2.8.0" },
+  "files": ["check.mjs", "init.mjs", "deck.mjs", "deck.d.mts", "story.mjs", "story.d.mts", "story-edit.mjs", "story-edit.d.mts", "story-cli.mjs", "templates", "lib", "tests", "public", "registry"]
 }

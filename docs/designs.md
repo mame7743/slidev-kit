@@ -26,6 +26,19 @@ my-deck/
 
 詳細は [Phase2利用ガイド](phase2/README.md) を参照してください。
 
+## 主メッセージとサポートの階層
+
+共通KitSlideの本文レイアウトでは、H1を唯一の主メッセージ、H2以下と図表・本文をサポートとして扱います。
+サポートの見出しは主メッセージより小さく・軽くし、サポート領域全体を24px右にずらします。
+見出しを二つの同格なメッセージとして見せないための配置です。意味的に独立した別の主張ならスライド分割を検討してください。
+
+densityは任意の表示設定です。本文のサイズ・行間・間隔だけを変更し、主メッセージの38pxの文字サイズとスライド外周の44pxの余白は変更しません。
+表紙・章扉・締めは専用構成を維持します。旧デザイン経路や独自layout overrideは対象外です。
+
+[密度別の入力・プレビュー・PDF見本](../examples/message-support/README.md)で比較できます。
+`node scripts/verify-message-support-browser.mjs`で4テーマの主従関係と出力を検証します。
+既存のPhase1/Phase2ブラウザ検証にも本文レイアウトの階層・密度間のメッセージ位置不変の検査を追加しています。
+
 ## DesignTokens（色・書体・装飾）
 
 `Design.tokens` は任意項目ですが、省略時はclassicと同じ `defaultTokens` が使われます。各組み込みDesignの単一ソースは `packages/theme/designs/<name>/tokens.ts` です。KitSlideは次の14個のCSS変数をルート要素へランタイム注入し、CSS生成物は作りません。

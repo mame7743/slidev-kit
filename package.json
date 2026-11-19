@@ -60,6 +60,11 @@
     "phase2:expansion:check": "node scripts/phase2/check-expansion.mjs",
     "phase2:expansion:browser": "for preset in classic minimal tech bold; do node scripts/phase2/verify-phase2-browser.mjs --expansion --preset=$preset || exit; done",
     "phase2:check": "node scripts/phase2/check-phase2.mjs",
-    "phase2:browser": "for preset in classic minimal tech bold; do node scripts/phase2/verify-phase2-browser.mjs --preset=$preset || exit; done"
+    "phase2:browser": "for preset in classic minimal tech bold; do node scripts/phase2/verify-phase2-browser.mjs --preset=$preset || exit; done",
+    "vscode:build": "npm run build -w slidev-kit-vscode",
+    "vscode:typecheck": "npm run typecheck -w slidev-kit-vscode",
+    "vscode:check": "npm run vscode:typecheck && npm run vscode:build",
+    "vscode:bundle": "node scripts/verify-story-designer-bundle.mjs",
+    "vscode:browser": "node scripts/verify-story-designer-browser.mjs"
   }
 }

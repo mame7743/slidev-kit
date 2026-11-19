@@ -2,6 +2,11 @@
 
 後続セッションでも必要な確定済みの設計・運用・検証結果の索引です。
 
+- [2026-11-19 VS Code Pyramid Designer MVP](2026-11-19-vscode-pyramid-designer.md)
+- [2026-11-19 ビジネススライド制作Skill](2026-11-19-business-slides-skill.md)
+- [2026-11-19 主メッセージとサポートの視覚的階層](2026-11-19-message-support-hierarchy.md)
+- [2026-11-19 Story MVP：共通CoreとCLI](2026-11-19-story-mvp.md)
+
 - [2026-11-03 Design token interface](2026-11-03-design-token-interface.md)
 - [2026-11-03 4テーマとClassic既定](2026-11-03-four-theme-default.md)
 

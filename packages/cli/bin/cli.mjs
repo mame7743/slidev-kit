@@ -25,6 +25,8 @@ const usage = `slidev-kit — Slidevデッキの作成・プレビュー・検�
   slidev-kit agent chat [options]
   slidev-kit agent tools
   slidev-kit agent doctor
+  slidev-kit story validate [story.md] [--json]
+  slidev-kit story pyramid [story.md]  Mermaidを標準出力
   slidev-kit mcp                 MCP stdioサーバーを起動
   slidev-kit init [name] [--title "..."] [--template=<name|path>] [--kit=<spec>] [--slidev=<version>]
 
@@ -82,6 +84,11 @@ async function main() {
   if (command === 'init') {
     let script
     try { script = require.resolve('slidev-core/init') } catch { script = join(cliDir, '..', '..', 'core', 'init.mjs') }
+    return run(script, rest)
+  }
+  if (command === 'story') {
+    let script
+    try { script = require.resolve('slidev-core/story-cli') } catch { script = join(cliDir, '..', '..', 'core', 'story-cli.mjs') }
     return run(script, rest)
   }
   if (command === 'agent') return run(packageCli('slidev-agent'), rest)

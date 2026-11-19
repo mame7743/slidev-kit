@@ -15,6 +15,19 @@
 - [17種類のレイアウト例](../examples/all-layouts/slides.md)
 - [過去のPhase 2検証記録](phase2/verification.md)、[拡張検証記録](phase2/expansion-verification.md)：Corporate / Editorial時点の履歴
 
+## ストーリー構築（MVP）
+
+- [Story仕様・構造検証・Mermaid出力](story.md)：CLIと共通Core、現時点の対象範囲と制約
+- [Storyサンプル](../examples/story-mvp/story.md)：不足根拠を明示した架空の検討例
+- [VS Code拡張（Pyramid Designer）](vscode-extension.md)：Story編集MVPの境界・操作・競合処理・検証状況
+
+## 制作原則と共通Skill
+
+- [導入・本文・結びとメッセージ／サポートの設計原則](../knowledge/logical-design/pyramid-and-slides.md)
+- [business-slides Skill](../.agents/skills/business-slides/SKILL.md)：設計・制作・レビューの共通手順
+- [作業テンプレート](../.agents/skills/business-slides/references/working-template.md)：Brief、資料構成表、レビュー記録
+- [Skillの利用方法と対象範囲](../.agents/skills/README.md)
+
 ## 既存の拡張機能
 
 - [デザイン拡張](designs.md)

@@ -100,7 +100,7 @@ function checkOverflow() {
       || (child instanceof HTMLElement && child.scrollWidth > child.clientWidth + 2)
   })
   el.dataset.overflow = String(overflow)
-  if (overflow && !warned) console.warn(`[slidev-kit] slide ${page.value}: content overflows; reduce content or use density: compact.`)
+  if (overflow && !warned) console.warn(`[slidev-kit] slide ${page.value}: content overflows; simplify support or split the slide; density: compact is an optional support adjustment.`)
   warned = overflow
 }
 onMounted(async () => {

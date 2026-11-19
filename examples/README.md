@@ -5,6 +5,7 @@
 ## 作る・見た目を変える
 
 - [はじめてのデッキ](./quickstart/README.md) — Markdownを書き、Slidevでプレビューする。入力と完成PDFを見比べられます。
+- [メッセージとサポート](./message-support/README.md) — 主メッセージを目立たせ、密度を変えても主従関係を維持する見本。
 - [テーマを切り替える](./theme-comparison/README.md) — 同じ内容のままClassic / Minimal / Tech / Boldを試せます。
 - [レイアウトを選ぶ](../catalog/README.md) — 1枚単位で用途・プレビュー・コピー用サンプルを探せます。
 

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { assertMessageHierarchy } from '../phase1/message-hierarchy.mjs'
 import { spawn } from 'node:child_process'
 import { createServer } from 'node:net'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -145,6 +146,7 @@ try {
       assert.equal(fill?.toLowerCase(), expectedColors.accent, 'Chart must use preset token color')
     }
     await checkChart()
+    const messageBox = await assertMessageHierarchy(slide)
     // Exercise all supported variants and densities against the real DOM with unchanged content.
     // Vue's inputs are already schema-tested; these attributes select the CSS structures directly.
     for (const variant of layout.variants) {
@@ -163,6 +165,8 @@ try {
         })
         assert.deepEqual(outside, [], `${layout.id}/${variant}/${density}: out of bounds`)
         await checkChart()
+        const currentMessage = await assertMessageHierarchy(slide)
+        if (messageBox) assert.deepEqual(currentMessage, messageBox, `${layout.id}: density moved or resized primary message`)
       }
     }
     results.push({ id: layout.id, colors, chartLabels: layout.id === 'chart' ? 'unique; no pairwise overlap; title/source separated' : undefined, combinationsChecked: layout.variants.length * layout.density.length, preview: relative(root, join(outputDir, 'previews', `${layout.id}.png`)), variants: layout.variants, densities: layout.density })

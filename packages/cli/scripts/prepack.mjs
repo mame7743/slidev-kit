@@ -12,7 +12,7 @@ const bundled = {
   'slidev-charts': ['theme/charts', ['package.json', 'README.md', 'components', 'src', 'templates', 'vite.config.ts']],
   'slidev-runner': ['runner', ['package.json', 'README.md', 'src']],
   'slidev-mcp': ['mcp', ['package.json', 'src']],
-  'slidev-core': ['core', ['package.json', 'check.mjs', 'init.mjs', 'deck.mjs', 'deck.d.mts', 'templates', 'lib']],
+  'slidev-core': ['core', ['package.json', 'check.mjs', 'init.mjs', 'deck.mjs', 'deck.d.mts', 'story.mjs', 'story.d.mts', 'story-edit.mjs', 'story-edit.d.mts', 'story-cli.mjs', 'templates', 'lib']],
 }
 
 // テーマ資産の唯一の実体 packages/theme から CLI ルートへ展開する。
@@ -49,8 +49,8 @@ for (const [name, [dir, entries]] of Object.entries(bundled)) {
 mkdirSync(join(root, 'scripts'), { recursive: true })
 for (const entry of coreRootAssets) if (existsSync(join(workspace, 'core', entry))) copyTree(join(workspace, 'core', entry), join(root, entry), 'slidev-core')
 copyTree(join(workspace, 'core', 'check.mjs'), join(root, 'scripts', 'check.mjs'), 'slidev-core')
-// lib は core の deck-contract と theme の kit-presets / gantt / layout を合成する。
+// lib は core の deck-contract と theme の tokens / kit-presets / gantt / layout を合成する。
 copyTree(join(workspace, 'core', 'lib'), join(root, 'lib'), 'slidev-core')
-for (const entry of ['gantt', 'kit-presets.d.mts', 'kit-presets.mjs', 'layout']) if (existsSync(join(workspace, 'theme', 'lib', entry))) copyTree(join(workspace, 'theme', 'lib', entry), join(root, 'lib', entry), 'slidev-core')
+for (const entry of ['gantt', 'kit-presets.d.mts', 'kit-presets.mjs', 'tokens.d.mts', 'tokens.mjs', 'layout']) if (existsSync(join(workspace, 'theme', 'lib', entry))) copyTree(join(workspace, 'theme', 'lib', entry), join(root, 'lib', entry), 'slidev-core')
 
 for (const entry of themeRootAssets) if (existsSync(join(workspace, 'theme', entry))) copyTree(join(workspace, 'theme', entry), join(root, entry), 'slidev-kit')
