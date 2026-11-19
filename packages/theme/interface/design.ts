@@ -47,6 +47,25 @@ export interface EndPageData {
   note?: string
 }
 
+export type KitLayoutId =
+  | 'cover' | 'section' | 'content' | 'split' | 'comparison' | 'cards' | 'visual'
+  | 'chart' | 'table' | 'roadmap' | 'agenda' | 'summary' | 'end' | 'quote'
+  | 'metrics' | 'process' | 'code'
+
+/** Normalized page context passed to theme-owned layout components. */
+export interface LayoutPageData {
+  kind: KitLayoutId
+  frontmatter: Record<string, unknown>
+  variant: string
+  density: string
+  pageNumber: number | string
+  totalPages?: number | string
+  chrome: { mode: 'full' | 'compact' | 'none'; showHeader: boolean; showFooter: boolean }
+  header: HeaderData
+  footer: FooterData
+  components: { Header?: Component; Footer?: Component }
+}
+
 /** Visual implementation contract. Slide/layout data is normalized by the kit before reaching themes. */
 export interface Design {
   Root: Component
@@ -60,4 +79,6 @@ export interface Design {
   Footer?: Component
   CoverPage?: Component
   EndPage?: Component
+  /** Optional theme-owned implementations. Each receives a `page: LayoutPageData` prop and the layout's named slots. */
+  layouts?: Partial<Record<KitLayoutId, Component>>
 }

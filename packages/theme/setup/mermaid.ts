@@ -6,10 +6,11 @@ import { isKitPreset, normalizeKitPreset } from '../lib/kit-presets.mjs'
 import { kitVars } from '../lib/tokens.mjs'
 
 export default defineMermaidSetup(() => {
-  const preset = getKitThemeConfig().variant
-  if (!isKitPreset(preset)) return {}
+  const themeConfig = getKitThemeConfig()
+  const preset = themeConfig.variant
+  if (!isKitPreset(preset, themeConfig.layoutSystem)) return {}
   // Mermaid renders inside a shadow root, so pass the same semantic tokens as the slide directly.
-  const vars = kitVars(resolveDesign(normalizeKitPreset(preset)).tokens ?? defaultTokens)
+  const vars = kitVars(resolveDesign(normalizeKitPreset(preset, themeConfig.layoutSystem)).tokens ?? defaultTokens)
   const themeVariables = {
     primaryColor: vars['--kit-surface'], primaryTextColor: vars['--kit-text'],
     primaryBorderColor: vars['--kit-primary'], lineColor: vars['--kit-accent'],

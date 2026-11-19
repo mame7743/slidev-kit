@@ -1,4 +1,4 @@
-export type KitPreset = 'corporate' | 'editorial'
+export type KitPreset = 'classic' | 'minimal' | 'tech' | 'bold'
 export const kitPresets: readonly KitPreset[]
-export function isKitPreset(value: unknown): value is KitPreset
-export function normalizeKitPreset(value: unknown): KitPreset
+export function isKitPreset(value: unknown, layoutSystem?: unknown): value is string
+export function normalizeKitPreset(value: unknown, layoutSystem?: unknown): string

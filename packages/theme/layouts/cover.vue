@@ -7,7 +7,7 @@ const { themeConfig } = useKitContext()
 defineProps({ frontmatter: Object, title: String, subtitle: String, author: String, date: String })
 </script>
 <template>
-  <KitSlide v-if="isKitPreset(themeConfig.variant)" kind="cover" :frontmatter="frontmatter"><slot /></KitSlide>
+  <KitSlide v-if="isKitPreset(themeConfig.variant, themeConfig.layoutSystem)" kind="cover" :frontmatter="frontmatter"><slot /></KitSlide>
   <CoverLayout v-else
     :title="frontmatter.title"
     :subtitle="subtitle"

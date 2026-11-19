@@ -7,7 +7,7 @@ const { themeConfig } = useKitContext()
 defineProps({ frontmatter: Object, title: String, takeaway: [String, Boolean], section: String })
 </script>
 <template>
-  <KitSlide v-if="isKitPreset(themeConfig.variant)" kind="comparison" :frontmatter="frontmatter">
+  <KitSlide v-if="isKitPreset(themeConfig.variant, themeConfig.layoutSystem)" kind="comparison" :frontmatter="frontmatter">
     <slot />
     <template #left><slot name="left" /></template>
     <template #right><slot name="right" /></template>

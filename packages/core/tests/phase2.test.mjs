@@ -19,6 +19,7 @@ const require = createRequire(import.meta.url)
 const themeConfig = reactive({ variant: 'classic' })
 const context = { useKitContext: () => ({ frontmatter: {}, page: ref(1), nav: ref({ total: ref(17) }), themeConfig }) }
 const designTokens = { classic: classicTokens, minimal: minimalTokens, tech: techTokens, bold: boldTokens }
+const designExtensions = {}
 // Compile and execute the actual SFC render functions, not a duplicated template.
 function loadComponent(file) {
   const source = readFileSync(file, 'utf8')
@@ -31,7 +32,7 @@ function loadComponent(file) {
     if (id.endsWith('useKitContext.mjs')) return context
     if (id.endsWith('kit-presets.mjs')) return { isKitPreset, normalizeKitPreset }
     if (id.endsWith('kit-chrome.mjs')) return { getKitChrome: () => ({ Header: { render: () => h('header') }, Footer: { render: () => h('footer') } }) }
-    if (id.endsWith('interface/registry')) return { resolveDesign: variant => ({ tokens: designTokens[variant] }) }
+    if (id.endsWith('interface/registry')) return { resolveDesign: variant => ({ tokens: designTokens[variant], ...designExtensions[variant] }) }
     if (id.endsWith('interface/tokens')) return { defaultTokens }
     if (id.endsWith('lib/tokens.mjs')) return { kitVars }
     if (id.endsWith('KitSlide.vue')) return loadComponent(resolve(dirname(file), id))
@@ -52,6 +53,9 @@ describe('Phase2 preset contract', () => {
       expect(normalizeKitPreset(value)).toBe('classic')
     }
     for (const value of kitPresets) expect(normalizeKitPreset(value)).toBe(value)
+    expect(isKitPreset('acme', 'kit')).toBe(true)
+    expect(normalizeKitPreset('acme', 'kit')).toBe('acme')
+    expect(isKitPreset('acme', 'legacy')).toBe(false)
   })
   it('renders the same public layouts and slots for both reactive theme presets', async () => {
     for (const preset of kitPresets) {
@@ -68,6 +72,40 @@ describe('Phase2 preset contract', () => {
         for (const slot of layout.slots) expect(html).toContain(`same-${slot.name}`)
       }
     }
+  })
+  it('dispatches to a theme layout override with normalized page data and named slots', async () => {
+    const customLayout = {
+      props: ['page'],
+      setup(props, { slots }) {
+        return () => h('section', {
+          'data-theme-layout': props.page.kind,
+          'data-page-number': props.page.pageNumber,
+          'data-chrome-mode': props.page.chrome.mode,
+          'data-cover-image': props.page.frontmatter.coverImage,
+        }, [
+          h('p', `page-${props.page.pageNumber}`),
+          ...(slots.default?.() ?? []),
+          ...(slots.left?.() ?? []),
+        ])
+      },
+    }
+    themeConfig.variant = 'acme'
+    themeConfig.layoutSystem = 'kit'
+    designExtensions.acme = { layouts: { cover: customLayout } }
+    const html = await render(KitSlide, { kind: 'cover', frontmatter: { chrome: 'none', coverImage: '/cover.jpg' } }, {
+      default: () => h('h1', 'Custom cover'),
+      left: () => h('span', 'Named slot'),
+    })
+    expect(html).toContain('data-theme-layout="cover"')
+    expect(html).toContain('data-page-number="1"')
+    expect(html).toContain('data-chrome-mode="none"')
+    expect(html).toContain('data-cover-image="/cover.jpg"')
+    expect(html).toContain('Custom cover')
+    expect(html).toContain('Named slot')
+    expect(html).not.toContain('kit-body')
+    delete designExtensions.acme
+    delete themeConfig.layoutSystem
+    themeConfig.variant = 'classic'
   })
   it('applies full, compact, and none chrome modes per slide', async () => {
     themeConfig.variant = 'classic'
@@ -97,6 +135,12 @@ describe('Phase2 preset contract', () => {
       const html = await render(loadComponent(join(root, `packages/theme/layouts/${layout.id}.vue`)), { frontmatter: {} })
       expect(html).toContain('data-design="classic"')
     }
+    themeConfig.variant = 'acme'
+    themeConfig.layoutSystem = 'kit'
+    const customKit = await render(loadComponent(join(root, 'packages/theme/layouts/cover.vue')), { frontmatter: {} }, { default: () => 'Custom theme cover' })
+    expect(customKit).toContain('data-design="acme"')
+    expect(customKit).toContain('kit-slide')
+    delete themeConfig.layoutSystem
   })
   it('renders actual expansion wrappers with each frontmatter density and each slot once', async () => {
     for (const preset of kitPresets) {

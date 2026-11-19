@@ -7,7 +7,7 @@ import SummarySlide from '../components/templates/SummarySlide.vue'
 defineProps({ frontmatter: Object, title: String, takeaway: [String, Boolean], section: String })
 </script>
 <template>
-  <KitSlide v-if="isKitPreset(themeConfig.variant)" kind="summary" :frontmatter="frontmatter">
+  <KitSlide v-if="isKitPreset(themeConfig.variant, themeConfig.layoutSystem)" kind="summary" :frontmatter="frontmatter">
     <slot />
     <template #evidence><slot name="evidence" /></template>
     <template #request><slot name="request" /></template>

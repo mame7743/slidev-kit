@@ -9,17 +9,18 @@ my-deck/
     PageRoot.vue
     DefaultPage.vue   # 一般ページの部品を配置
     Header.vue        # 任意の差し替え
-    CoverPage.vue     # 任意の差し替え
-    EndPage.vue       # 任意の差し替え
+    CoverPage.vue     # 任意のKit layout
+    SectionPage.vue   # 任意のKit layout
+    EndPage.vue       # 任意のKit layout
 ```
 
 ## 公開17IDの組み込みテーマ
 
-`themeConfig.variant`では`classic`、`minimal`、`tech`、`bold`を選べます。既定は`classic`です。色・文字・装飾はテーマごとに変わりますが、公開17レイアウトの本文構造と共通KitSlideの配置は維持されます。スライド直下の`variant`はレイアウト内の配置指定で、テーマ名とは別です。
+`themeConfig.variant`では`classic`、`minimal`、`tech`、`bold`を選べます。既定は`classic`です。スライド直下の`variant`はレイアウト内の配置指定で、テーマ名とは別です。
 
-4テーマはすべてDesignレジストリに登録されています。`cover/content/comparison/summary/end`はその他のデザイン（`default`/`mono`/`dark`/custom）では従来のinterface実装を維持します。custom DesignでKitSlide DOM自体を差し替える契約はありません。
+17種類のlayout IDとMarkdownのslot契約は共通ですが、描画はテーマごとに実装できます。組み込み4テーマは`cover`、`section`、`end`を専用コンポーネントで描き、他のIDは共通KitSlideを使います。テーマは必要なIDだけ上書きでき、未実装のIDは共通実装にフォールバックします。
 
-`default` / `mono` / `dark` は旧テーマ経路で `--theme-*` と `designs/palettes.json` を使います。これらにも検証用の `tokens.ts` がありますが、KitSlideではvariant名が`classic`に正規化されるため描画には使われません。プロジェクト独自Designの`tokens`がkit経路で有効になるのは、`classic` / `minimal` / `tech` / `bold`の同名Designを上書きした場合だけです。任意のraw variant名からkitへ色を注入する機能は将来課題です。
+`default` / `mono` / `dark` は旧テーマ経路で `--theme-*` と `designs/palettes.json` を使います。プロジェクト独自DesignでKitの公開layout契約を使う場合は、`themeConfig.layoutSystem: kit`を明示します。`themeConfig.variant`の名前でプロジェクト直下の`designs/<variant>/index.ts`が解決され、Designのtokensとlayout overridesが適用されます。指定しなければ従来のレイアウト経路を維持します。
 
 公開レイアウトのwrapperは `packages/theme/layouts/*.vue`、共通描画は `packages/theme/components/kit/KitSlide.vue` と `ContentLayout.vue` にあります。registry・catalog対象外の旧wrapperは `packages/theme/layouts/extras/` に分離しています。extrasはSlidevのlayouts再帰走査によるbasename登録で手書き利用でき、既存テストでも使用しますが、catalogサンプルとpreviewは生成しません。公開状態と実装種別の判定は [自動生成のレイアウト判定表](layout-inventory.md) を唯一の正とします。
 
@@ -65,14 +66,14 @@ export default design
 
 ## 共通 interface
 
-kit は `slides.md` の frontmatter・本文から、layout が解釈したデータを interface の型に正規化してテーマへ渡します。契約の型は `slidev-kit/interface/design` から利用できます。
+kit は `slides.md` のfrontmatter・本文を正規化し、ページデータと名前付きslotをテーマのlayout componentへ渡します。共通契約は`slidev-kit/interface/design`から利用できます。
 
-- `GeneralPageData`: `header`・`footer`の情報、`takeaway`、`chrome`（`full` / `compact` / `none`と表示可否）
-- `CoverPageData`: title / subtitle / author / date / image など
-- `EndPageData`: title / subtitle / note
-- `HeaderData` / `FooterData`: 共通部品に渡す情報と optional な表示設定
+- `GeneralPageData`: header / footer情報、takeaway、chrome表示設定
+- `CoverPageData` / `EndPageData`: 旧テーマ経路の表紙・締め用データ
+- `LayoutPageData`: Kit layoutのID、frontmatter、variant / density、ページ番号、chrome、Header / Footerコンポーネント
+- `Design.layouts`: `cover`、`section`、`end`など公開17 IDごとの任意のVueコンポーネント
 
-ページの意味・props・slot は共通契約で固定し、**部品の配置や組み合わせはテーマ側の `DefaultPage.vue`、`CoverPage.vue`、`EndPage.vue` で構成**します。標準構成は kit が提供する `slidev-kit/designs/standard/DefaultPage.vue` です。独自 `DefaultPage` を省略すれば標準構成が使われます。
+共通化するのはlayout IDと本文slotの意味・入力契約です。各テーマのlayout componentはDOM、配置、背景、装飾を自由に実装できます。layoutが`Design.layouts`にない場合は共通KitSlideへフォールバックします。slot名と必須条件は`packages/theme/registry/layouts.json`が定義します。
 
 ```ts
 import type { Design } from 'slidev-kit/interface/design.ts'
@@ -114,6 +115,7 @@ Header の契約 props は `title`・`section`・`organization`・`affiliation`�
   "slidev": {
     "themeConfig": {
       "variant": "acme",
+      "layoutSystem": "kit",
       "organization": "Example Inc.",
       "affiliation": "企画部",
       "presenter": "山田太郎",
@@ -136,11 +138,39 @@ Header の契約 props は `title`・`section`・`organization`・`affiliation`�
 
 優先順位は **テーマの標準値 → デッキ全体の `themeConfig.page` → スライド個別の指定**です。スライド単位で表示を切り替える場合は frontmatter に `chrome: full` / `chrome: compact` / `chrome: none` を指定します。既存の `showHeader: false` / `showFooter: false` も使えます。表示を抑制しても interface のデータ契約は変わりません。
 
-## 表紙・エンド・全体スタイル
+## テーマごとのlayout実装
 
-`CoverPage.vue` と `EndPage.vue` は `page: CoverPageData` / `page: EndPageData` と default slot を受け取り、独立して差し替えられます。一般ページ全体の置き換えも可能ですが、`DefaultPage.vue` は interface のデータ契約を守って構成します。
+`Design.layouts`で公開IDのlayoutを必要なだけ差し替えます。各componentは`page: LayoutPageData`を受け取り、layout固有のdefault / named slotを受け取ります。たとえば`cover`はdefault slot、`comparison`は`left` / `right` slotを受け取ります。Header / Footerは`page.components.Header` / `Footer`として渡され、テーマ側で表示・配置を決められます。
 
-`PageRoot.vue` はデザイン全体の外枠を定義します。KitSlideの色・フォント・装飾は `tokens.ts`、density別の寸法は共有CSSで定義します。variant は全スライドに適用され、スライドごとの `variant` frontmatter では切り替わりません。
+```ts
+import type { Design } from 'slidev-kit/interface/design.ts'
+import PageRoot from './PageRoot.vue'
+import CoverPage from './CoverPage.vue'
+import SectionPage from './SectionPage.vue'
+import tokens from './tokens'
+import './theme.css'
+
+const design: Design = {
+  Root: PageRoot,
+  tokens,
+  layouts: { cover: CoverPage, section: SectionPage },
+}
+export default design
+```
+
+`designs/acme/CoverPage.vue`では次のようにpage contextとslotを使います。
+
+```vue
+<script setup lang="ts">
+import type { LayoutPageData } from 'slidev-kit/interface/design.ts'
+defineProps<{ page: LayoutPageData }>()
+</script>
+<template>
+  <main class="acme-cover"><slot /></main>
+</template>
+```
+
+Kit経路では表紙・章扉・締めも`Design.layouts`で差し替えます。旧テーマ経路の`CoverPage.vue`と`EndPage.vue`は従来どおり`CoverPageData` / `EndPageData`を受け取ります。`PageRoot.vue`はテーマ全体の外枠、`tokens.ts`は意味色・書体を定義し、各layout componentがページの構成を担当します。
 
 ## デザインを共有ライブラリとして管理する
 

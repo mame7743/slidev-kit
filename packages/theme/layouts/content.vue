@@ -8,7 +8,7 @@ import ContentLayout from '../components/kit/ContentLayout.vue'
 defineProps({ frontmatter: { type: Object, required: true } })
 </script>
 <template>
-  <KitSlide v-if="isKitPreset(themeConfig.variant)" kind="content" :frontmatter="frontmatter"><slot /></KitSlide>
+  <KitSlide v-if="isKitPreset(themeConfig.variant, themeConfig.layoutSystem)" kind="content" :frontmatter="frontmatter"><slot /></KitSlide>
   <DefaultLayout v-else :title="frontmatter.title" :section="frontmatter.section" :takeaway="typeof frontmatter.takeaway === 'string' ? frontmatter.takeaway : undefined">
     <ContentLayout :auto-fit="frontmatter.autoFit" :columns="frontmatter.columns" :arrangement="frontmatter.arrangement" :ratio="frontmatter.ratio">
       <slot />

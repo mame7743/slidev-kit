@@ -1,5 +1,6 @@
 /* Structure is selected by layout/variant. Decoration uses semantic tokens only. */
 .kit-slide.slidev-layout {
+  position: relative;
   width: 100%; height: 100%; box-sizing: border-box;
   padding: var(--kit-padding); display: flex; flex-direction: column;
   color: var(--kit-text); background: var(--kit-background);
