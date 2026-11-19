@@ -4,6 +4,8 @@
 
 Slidev Kitは、Markdownで書いた内容をスライドにするSlidevテーマです。文章・表・図の構成をMarkdownで指定し、見た目はテーマに任せられます。
 
+設計から制作・レビューまでの手順は、[共通Skill](.agents/skills/business-slides/SKILL.md)と[制作原則](knowledge/logical-design/pyramid-and-slides.md)を参照してください。Agentなしでも[作業テンプレート](.agents/skills/business-slides/references/working-template.md)を使えます。
+
 ## なぜ作った？
 
 スライドごとに色や余白を調整せず、伝える内容に集中できるように作りました。Markdownを編集すると、ブラウザのプレビューにすぐ反映されます。AIの設定やAPIキーは不要です。
@@ -178,6 +180,12 @@ PDFが必要な場合は、初回のみChromiumをインストールしてから
 npx playwright install chromium
 npm run export
 ```
+
+## 設計から制作する
+
+資料の目的や読者を整理し、メッセージとサポートの階層を設計してからスライドに展開できます。[共通Skill](.agents/skills/business-slides/SKILL.md)には設計・制作・レビューの手順があり、[作業テンプレート](.agents/skills/business-slides/references/working-template.md)はAgentを使わずにも利用できます。考え方は[制作原則](knowledge/logical-design/pyramid-and-slides.md)を参照してください。
+
+Storyの論理構造をMarkdownで記述・検証するMVPも用意しています。開発ツリーではCLIで検証やMermaid出力を試せます。VS Code拡張ではPyramid DesignerからStoryを編集できます。詳しくは[Storyガイド](docs/story.md)と[VS Code拡張ガイド](docs/vscode-extension.md)を参照してください。Story機能はまだ開発中で、配布CLIへの収録状況は[CLIガイド](packages/cli/README.md)を確認してください。
 
 ## 次に読む
 
